@@ -1,7 +1,8 @@
 export const revalidate = 60;
 
 import Link from "next/link";
-import { getEntriesByType, formatEntryDate, isNewEntry } from "@/src/lib/microcms";
+import { getEntriesByType, getUpcomingLives, formatEntryDate, isNewEntry } from "@/src/lib/microcms";
+import type { Entry } from "@/src/lib/microcms";
 
 type Props = {
   searchParams: Promise<{ type?: string; page?: string }>;
@@ -14,7 +15,16 @@ export default async function EntriesPage({ searchParams }: Props) {
   const type = rawType === "live" ? "live" : "news";
   const page = Math.max(1, parseInt(rawPage ?? "1", 10) || 1);
 
-  const { contents, totalCount } = await getEntriesByType(type, page, PER_PAGE);
+  // LIVE はこれからの公演だけを開催日の近い順に並べる（過去の公演は /live/archive）
+  let contents: Entry[];
+  let totalCount: number;
+  if (type === "live") {
+    const upcoming = await getUpcomingLives();
+    totalCount = upcoming.length;
+    contents = upcoming.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  } else {
+    ({ contents, totalCount } = await getEntriesByType(type, page, PER_PAGE));
+  }
   const totalPages = Math.max(1, Math.ceil(totalCount / PER_PAGE));
 
   return (
@@ -45,7 +55,9 @@ export default async function EntriesPage({ searchParams }: Props) {
 
         {/* entry list */}
         {contents.length === 0 ? (
-          <p className="text-[10px] tracking-widest text-white/20">no entries</p>
+          <p className="text-[10px] tracking-widest text-white/20">
+            {type === "live" ? "no upcoming live" : "no entries"}
+          </p>
         ) : (
           <ul className="flex flex-col gap-6">
             {contents.map((entry) => (
@@ -95,6 +107,15 @@ export default async function EntriesPage({ searchParams }: Props) {
             <span className="text-[10px] tracking-widest text-white/20">next →</span>
           )}
         </nav>
+
+        {type === "live" && (
+          <Link
+            href="/live/archive"
+            className="self-center text-[10px] tracking-widest text-white/55 hover:text-white/85 transition-colors duration-150"
+          >
+            live archive →
+          </Link>
+        )}
 
       </div>
     </main>

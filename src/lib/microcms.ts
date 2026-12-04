@@ -93,6 +93,55 @@ export const isNewEntry = (publishedAt: string | undefined): boolean => {
 export const formatLiveDate = (entry: Pick<Entry, "eventDate" | "publishedAt">): string =>
   formatEntryDate(entry.eventDate ?? entry.publishedAt);
 
+// ── LIVE の予定 / アーカイブ ──────────────────────────
+// 開催日（eventDate、無ければ publishedAt）が日本時間の「今日」より前の暦日なら過去公演（アーカイブ）。
+// 当日の公演はその日のうちは予定側に残す。
+
+type LiveDated = Pick<Entry, "eventDate" | "publishedAt">;
+
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+// 日付が無い・壊れているものは予定側の末尾に回す
+const liveTimeOf = (entry: LiveDated): number => {
+  const value = entry.eventDate ?? entry.publishedAt;
+  const time = value ? new Date(value).getTime() : Number.NaN;
+  return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time;
+};
+
+// 日本時間の今日 0:00 を UTC のミリ秒で返す
+export const startOfTodayJst = (now: Date = new Date()): number => {
+  const jst = new Date(now.getTime() + JST_OFFSET_MS);
+  return Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth(), jst.getUTCDate()) - JST_OFFSET_MS;
+};
+
+// upcoming: 開催日の近い順 / past: 開催日の新しい順
+export const splitLives = <T extends LiveDated>(
+  entries: T[],
+  now: Date = new Date()
+): { upcoming: T[]; past: T[] } => {
+  const today = startOfTodayJst(now);
+  const upcoming: T[] = [];
+  const past: T[] = [];
+  for (const entry of entries) {
+    (liveTimeOf(entry) >= today ? upcoming : past).push(entry);
+  }
+  upcoming.sort((a, b) => liveTimeOf(a) - liveTimeOf(b));
+  past.sort((a, b) => liveTimeOf(b) - liveTimeOf(a));
+  return { upcoming, past };
+};
+
+// 並び順を保ったまま、日本時間の開催年ごとにまとめる
+export const groupLivesByYear = <T extends LiveDated>(entries: T[]): { year: string; items: T[] }[] => {
+  const groups: { year: string; items: T[] }[] = [];
+  for (const entry of entries) {
+    const year = formatLiveDate(entry).slice(0, 4) || "----";
+    const last = groups[groups.length - 1];
+    if (last && last.year === year) last.items.push(entry);
+    else groups.push({ year, items: [entry] });
+  }
+  return groups;
+};
+
 // microCMS のセレクトは単一選択でも配列で返る。未設定は single 扱い
 export const resolveReleaseType = (
   release: Pick<DiscographyRelease, "releaseType">
@@ -180,41 +229,20 @@ export const getAdjacentEntries = async (
   }
 };
 
+// トップ用: これからの LIVE を開催日の近い順に 5 件
 export const getTopLives = async (): Promise<Entry[]> => {
-  const client = getClient();
-  if (!client) return [];
-  try {
-    const data = await client.getList<Entry>({
-      endpoint: "entries",
-      queries: {
-        filters: "type[contains]live",
-        orders: "-eventDate",
-        limit: 5,
-      },
-    });
-    return data.contents;
-  } catch {
-    return [];
-  }
+  const { upcoming } = splitLives(await getAllLives());
+  return upcoming.slice(0, 5);
 };
 
-export const getLiveList = async (): Promise<Entry[]> => {
-  const client = getClient();
-  if (!client) return [];
-  try {
-    const data = await client.getList<Entry>({
-      endpoint: "entries",
-      queries: {
-        filters: "type[contains]live",
-        orders: "eventDate",
-        limit: 20,
-      },
-    });
-    return data.contents;
-  } catch {
-    return [];
-  }
-};
+// これからの LIVE（開催日の近い順）
+export const getUpcomingLives = async (): Promise<Entry[]> => splitLives(await getAllLives()).upcoming;
+
+// 過去の LIVE（開催日の新しい順）
+export const getPastLives = async (): Promise<Entry[]> => splitLives(await getAllLives()).past;
+
+// /live 用（これからの LIVE）
+export const getLiveList = getUpcomingLives;
 
 // Fan Upload 用: 過去分を含む全 LIVE（開催日の新しい順）。microCMS の entries を唯一の正本として参照する
 export const getAllLives = async (): Promise<Entry[]> => {

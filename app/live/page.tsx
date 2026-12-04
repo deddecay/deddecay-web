@@ -33,6 +33,17 @@ export default async function LivePage() {
           ))}
         </ul>
 
+        {liveItems.length === 0 && (
+          <p className="text-[10px] tracking-widest text-white/20">no upcoming live</p>
+        )}
+
+        <Link
+          href="/live/archive"
+          className="self-center pt-4 text-[10px] tracking-widest text-white/55 hover:text-white/85 transition-colors duration-150"
+        >
+          live archive →
+        </Link>
+
       </div>
     </main>
   );
