@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { EVENT, CONTACT_TICKET_PATH, formatYen, totalPrice } from "@/src/lib/ticket/event";
+import { EVENT, CANCEL_NOTE_TAIL, CHANGE_NOTE, CONTACT_TICKET_PATH, TICKET_CANCEL_PATH, formatYen, totalPrice } from "@/src/lib/ticket/event";
 import { isCarrierEmail, sameEmail, suggestDomain } from "@/src/lib/ticket/email-check";
 
-// 12/6 フロアライブのチケット申し込みフォーム（入力 → 確認 → 送信 → 完了）。
+// 12/6 フロアライブのチケット申し込みフォーム（注意事項 → 入力 → 確認 → 送信 → 完了）。
 // 見た目は ContactForm に合わせる。会場の詳細はこの画面には出さない（自動返信メールでのみ案内）
 
-type Step = "input" | "confirm" | "complete";
+type Step = "notice" | "input" | "confirm" | "complete";
 
 const SOLD_OUT = "定員に達したため、チケットのお申し込み受付は終了しました。";
 
@@ -28,7 +28,8 @@ const newRequestId = () => crypto.randomUUID();
 
 export default function TicketForm({ maxTickets: initialMax }: { maxTickets: number }) {
   const [maxTickets, setMaxTickets] = useState(initialMax);
-  const [step, setStep] = useState<Step>("input");
+  const [step, setStep] = useState<Step>("notice");
+  const [agreed, setAgreed] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [emailConfirm, setEmailConfirm] = useState("");
@@ -47,6 +48,42 @@ export default function TicketForm({ maxTickets: initialMax }: { maxTickets: num
       <div className="flex flex-col gap-2">
         <p className="text-sm tracking-[0.15em] font-bold text-red-500">Thank you SOLD OUT!!</p>
         <p className="text-xs text-white/75 leading-relaxed">{SOLD_OUT}</p>
+      </div>
+    );
+  }
+
+  // 申し込み前の注意事項（確認してからフォームへ進む）
+  if (step === "notice") {
+    return (
+      <div className="flex flex-col gap-6 border border-white/15 p-6">
+        <p className="text-xs tracking-[0.15em] text-white/90">お申し込み前にご確認ください</p>
+        <ul className="flex flex-col gap-2.5 list-disc pl-4 text-[11px] leading-relaxed text-white/70">
+          <li>
+            会場の詳細および行き方は、お申し込み完了後の自動返信メールでのみご案内いたします。メールアドレスはお間違いのないようご入力ください。
+          </li>
+          <li>携帯会社のメールアドレスをご利用の場合は、「deddecay.tokyo」からのメールを受信できるよう、迷惑メール設定をご確認ください。</li>
+          <li>チケット料金は当日、会場にてお支払いください（現金を基本とし、クレジットカード・PayPayもご利用いただけます）。</li>
+          <li>お申し込みは、1つのメールアドレスにつき1回、1回あたり最大{EVENT.maxPerOrder}枚までです。</li>
+          <li className="text-white/85">{CHANGE_NOTE}</li>
+          <li className="text-white/85">
+            キャンセルは
+            <Link href={TICKET_CANCEL_PATH} className="underline hover:text-white">「チケットのキャンセル」ページ</Link>
+            からお手続きください。{CANCEL_NOTE_TAIL}
+          </li>
+          <li>当日は他のスタジオ利用者様もいらっしゃいますので、ビル前でのたむろや長時間の滞留はご遠慮ください。</li>
+        </ul>
+        <label className="flex items-center gap-2 text-[11px] text-white/80 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="accent-white w-3.5 h-3.5"
+          />
+          上記の内容を確認しました
+        </label>
+        <button onClick={() => setStep("input")} disabled={!agreed} className={`self-center ${primaryButton}`}>
+          申し込みフォームへ進む
+        </button>
       </div>
     );
   }

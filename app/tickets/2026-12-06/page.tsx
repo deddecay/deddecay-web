@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TicketForm from "@/app/_components/TicketForm";
 import { ticketEnabled } from "@/src/lib/ticket/flags";
-import { EVENT } from "@/src/lib/ticket/event";
+import { EVENT, TICKET_CANCEL_PATH } from "@/src/lib/ticket/event";
 import { summarize } from "@/src/lib/ticket/ledger";
 import { getLedgerStore } from "@/src/lib/ticket/runtime";
 
@@ -99,6 +99,13 @@ export default async function TicketPage() {
         ) : (
           <TicketForm maxTickets={Math.min(EVENT.maxPerOrder, remaining)} />
         )}
+
+        <Link
+          href={TICKET_CANCEL_PATH}
+          className="self-center text-[10px] tracking-[0.2em] text-white/55 hover:text-white/85 underline underline-offset-4 decoration-white/25 transition-colors duration-150"
+        >
+          チケットのキャンセルはこちら<span aria-hidden="true" className="ml-1">→</span>
+        </Link>
       </div>
     </main>
   );

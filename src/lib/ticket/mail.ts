@@ -1,7 +1,7 @@
 // チケット申し込みの自動返信（申込者宛て）と運営通知のメール本文。
 // 会場の正確な住所・アクセス動画 URL はこのメールにだけ載せる（画面・API・クライアントのコードには出さない）。
 
-import { EVENT, formatYen, totalPrice } from "./event.ts";
+import { CANCEL_NOTE_TAIL, CHANGE_NOTE, EVENT, SITE_URL, TICKET_CANCEL_PATH, formatYen, totalPrice } from "./event.ts";
 import type { Reservation } from "./ledger.ts";
 
 // steps: 会場までの道順（番号なしの文の並び）。会場が特定できる内容なので、コードには書かず環境変数から読む
@@ -21,7 +21,9 @@ export const APPLICANT_SUBJECT = `【deddecay】${EVENT.shortLabel} チケット
 const PAYMENT_NOTES = [
   "チケット料金は当日、会場にてお支払いください。",
   "お支払いは原則として現金でお願いいたします。クレジットカード・PayPayもご利用いただけますが、可能な限り現金でのお支払いにご協力ください。",
-  "本公演に関するキャンセル、お問い合わせは、公式サイトCONTACTの『チケット関連』よりご連絡ください。",
+  `キャンセルは、公式サイトの「チケットのキャンセル」ページ（${SITE_URL}${TICKET_CANCEL_PATH}）からお手続きください。${CANCEL_NOTE_TAIL}`,
+  CHANGE_NOTE,
+  "本公演に関するお問い合わせは、公式サイトCONTACTの『チケット関連』よりご連絡ください。",
   "当日は他のスタジオ利用者様もいらっしゃいますので、ビル前でのたむろや長時間の滞留はご遠慮ください。皆様のご理解とご協力をお願いいたします。",
 ];
 

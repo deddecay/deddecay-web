@@ -31,3 +31,10 @@ export const TICKET_CANCEL_PATH = `${TICKET_PATH}/cancel`;
 
 // 「チケット関連」を選択済みにして CONTACT を開く TOP の URL
 export const CONTACT_TICKET_PATH = "/?contact=ticket";
+
+// 申し込み前の注意（申し込みページの注意事項・自動返信メールで同じ文言を使う）
+// 枚数を増やすときは、定員を超えないよう追加分を新規の申し込みにしてもらう（同じアドレスでは申し込めないので別のアドレスで）
+export const CHANGE_NOTE =
+  "チケット枚数の変更はできません。減らす場合は「チケットのキャンセル」ページから一部キャンセルを、増やす場合は追加分を別のメールアドレス（同行される方のアドレスなど）で新規にお申し込みください（定員を超えないため。残席がない場合はお申し込みいただけません）。";
+export const CANCEL_NOTE_TAIL = "お問い合わせ（CONTACT）ではキャンセルを受け付けておりません。";
+export const SITE_URL = "https://deddecay.tokyo";
