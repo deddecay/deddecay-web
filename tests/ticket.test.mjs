@@ -500,7 +500,7 @@ test("cancel mail: 一部キャンセルは件名・変更後の枚数と金額�
 
 test("cancel operator mail: 本人手続きの旨と枚数の変化を含む", () => {
   const m = cancelOpMail2(R3, { reserved: 50, remaining: 5, capacity: 55 }, { applicantMailOk: true, via: "self" }, { cancelled: 1, kept: 2 });
-  assert.match(m.text, /本人がキャンセル手続きページから手続きしました/);
+  assert.match(m.text, /キャンセル手続きページから手続きされました/);
   assert.match(m.text, /✓ 申込者（y@example.com）へキャンセルのお知らせを送信しました。/);
   assert.match(m.text, /3枚 → 2枚/);
   assert.match(m.subject, /一部キャンセル 山田 様 1枚（残席 5）/);

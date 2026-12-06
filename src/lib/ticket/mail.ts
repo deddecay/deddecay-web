@@ -219,7 +219,7 @@ export const buildCancelOperatorMail = (
 ): Mail => {
   const partial = change.kept > 0;
   const lines = [
-    ...(status.via === "self" ? ["本人がキャンセル手続きページから手続きしました（台帳・集計表は自動で更新済み）。", ""] : []),
+    ...(status.via === "self" ? ["キャンセル手続きページから手続きされました（台帳・集計表は自動で更新済み）。", ""] : []),
     ...(status.applicantMailOk
       ? [`✓ 申込者（${r.email}）へキャンセルのお知らせを送信しました。`, ""]
       : ["⚠ 申込者へのキャンセルのお知らせメールの送信に失敗しました。手動で連絡してください。", ""]),
