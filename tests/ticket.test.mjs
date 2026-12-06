@@ -513,3 +513,31 @@ test("cancel link mail: 手続きリンクを含み、開くだけではキャ�
   assert.match(m.text, /開いただけではキャンセルされません/);
   assert.doesNotMatch(m.text, /会場住所/);
 });
+
+// ── メールアドレス入力の補助 ─────────────────────────────
+import { suggestDomain, isCarrierEmail, sameEmail as sameEmailInput } from "../src/lib/ticket/email-check.ts";
+
+test("suggestDomain: よくある打ち間違いに正しいアドレスを提案する", () => {
+  assert.equal(suggestDomain("taro@gmial.com"), "taro@gmail.com");
+  assert.equal(suggestDomain("taro@gmail.co"), "taro@gmail.com");
+  assert.equal(suggestDomain("taro@icloud.co"), "taro@icloud.com");
+  assert.equal(suggestDomain("taro@icluod.com"), "taro@icloud.com");
+  assert.equal(suggestDomain("taro@docomo.ne.jo"), "taro@docomo.ne.jp");
+  assert.equal(suggestDomain("taro@ezweb.ne.pj"), "taro@ezweb.ne.jp");
+  assert.equal(suggestDomain("Taro@GMAIL.CMO"), "Taro@gmail.com");
+});
+
+test("suggestDomain: 正しいドメイン・似ていないドメイン・入力途中では何も出さない", () => {
+  for (const e of ["taro@gmail.com", "taro@yahoo.co.jp", "taro@mac.com", "taro@instaddr.ch", "taro@deddecay.tokyo", "taro@", "taro", "taro@ab.com"]) {
+    assert.equal(suggestDomain(e), null, e);
+  }
+});
+
+test("isCarrierEmail / sameEmail", () => {
+  assert.equal(isCarrierEmail("a@docomo.ne.jp"), true);
+  assert.equal(isCarrierEmail("a@EZWEB.ne.jp "), true);
+  assert.equal(isCarrierEmail("a@i.softbank.jp"), true);
+  assert.equal(isCarrierEmail("a@gmail.com"), false);
+  assert.equal(sameEmailInput(" A@b.com", "a@B.com "), true);
+  assert.equal(sameEmailInput("a@b.com", "a@b.co"), false);
+});

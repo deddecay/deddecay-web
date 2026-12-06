@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { EVENT, CONTACT_TICKET_PATH, formatYen, totalPrice } from "@/src/lib/ticket/event";
+import { isCarrierEmail, sameEmail, suggestDomain } from "@/src/lib/ticket/email-check";
 
 // 12/6 フロアライブのチケット申し込みフォーム（入力 → 確認 → 送信 → 完了）。
 // 見た目は ContactForm に合わせる。会場の詳細はこの画面には出さない（自動返信メールでのみ案内）
@@ -10,6 +11,10 @@ import { EVENT, CONTACT_TICKET_PATH, formatYen, totalPrice } from "@/src/lib/tic
 type Step = "input" | "confirm" | "complete";
 
 const SOLD_OUT = "定員に達したため、チケットのお申し込み受付は終了しました。";
+
+// 携帯キャリアのアドレスは、パソコンからのメールを受け取らない設定になっていることが多い
+const CARRIER_NOTE =
+  "携帯会社のメールアドレスをご利用の場合、受付完了メールが届かないことがあります。「deddecay.tokyo」からのメールを受信できるよう、迷惑メール設定をご確認ください。";
 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
@@ -26,6 +31,7 @@ export default function TicketForm({ maxTickets: initialMax }: { maxTickets: num
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [emailConfirm, setEmailConfirm] = useState("");
   const [tickets, setTickets] = useState(0);
   const [website, setWebsite] = useState(""); // honeypot
   // 確認画面を開くたびに作る申し込み ID。二重送信・再送はサーバーで同じ申し込みとして扱われる
@@ -45,7 +51,9 @@ export default function TicketForm({ maxTickets: initialMax }: { maxTickets: num
     );
   }
 
-  const isReady = name.trim() !== "" && isValidEmail(email.trim()) && tickets >= 1 && tickets <= maxTickets;
+  const isReady =
+    name.trim() !== "" && isValidEmail(email.trim()) && sameEmail(email, emailConfirm) && tickets >= 1 && tickets <= maxTickets;
+  const suggestion = isValidEmail(email.trim()) ? suggestDomain(email) : null;
 
   const openConfirm = () => {
     setRequestId(newRequestId());
@@ -134,6 +142,10 @@ export default function TicketForm({ maxTickets: initialMax }: { maxTickets: num
         </div>
 
         <ul className="flex flex-col gap-1.5 list-disc pl-4 text-[11px] leading-relaxed text-white/60">
+          <li className="text-white/80">
+            メールアドレスにお間違いがないかご確認ください。会場のご案内はこのアドレスにのみお送りします。
+          </li>
+          {isCarrierEmail(email) && <li className="text-white/80">{CARRIER_NOTE}</li>}
           <li>会場の詳細および行き方は、お申し込み完了後の自動返信メールにてご案内いたします。</li>
           <li>チケット料金は当日、会場にてお支払いください。</li>
           <li>
@@ -183,19 +195,58 @@ export default function TicketForm({ maxTickets: initialMax }: { maxTickets: num
         />
       </label>
 
-      <label className="flex flex-col gap-1.5">
-        <span className={labelBase}>メールアドレス</span>
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="your@email.com"
-          maxLength={254}
-          autoComplete="email"
-          className={inputBase}
-        />
+      <div className="flex flex-col gap-1.5">
+        <label className="flex flex-col gap-1.5">
+          <span className={labelBase}>メールアドレス</span>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="your@email.com"
+            maxLength={254}
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            className={inputBase}
+          />
+        </label>
         {email !== "" && !isValidEmail(email.trim()) && (
           <span className="text-[10px] text-red-400/80">valid email required</span>
+        )}
+        {suggestion && (
+          <p className="text-[10px] text-amber-300/85 leading-relaxed">
+            もしかして{" "}
+            <button
+              type="button"
+              onClick={() => { setEmail(suggestion); if (emailConfirm !== "") setEmailConfirm(suggestion); }}
+              className="underline hover:text-amber-200 break-all"
+            >
+              {suggestion}
+            </button>{" "}
+            ですか？（押すと書き換えます）
+          </p>
+        )}
+        {isCarrierEmail(email) && <p className="text-[10px] text-white/60 leading-relaxed">{CARRIER_NOTE}</p>}
+      </div>
+
+      <label className="flex flex-col gap-1.5">
+        <span className={labelBase}>メールアドレス（確認）</span>
+        <input
+          type="email"
+          value={emailConfirm}
+          onChange={(e) => setEmailConfirm(e.target.value)}
+          onPaste={(e) => e.preventDefault()}
+          placeholder="もう一度入力してください"
+          maxLength={254}
+          autoComplete="off"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          className={inputBase}
+        />
+        {emailConfirm !== "" && !sameEmail(email, emailConfirm) && (
+          <span className="text-[10px] text-red-400/80">メールアドレスが一致しません</span>
         )}
       </label>
 

@@ -150,6 +150,7 @@ CONTACT の「チケット関連」に届いた問い合わせは、送信前に
 | `app/api/tickets/2026-12-06/route.ts` | 受付 API |
 | `app/api/tickets/2026-12-06/cancel/route.ts` / `sync/route.ts` | 運用 API（キャンセル・お知らせメール・集計表） |
 | `src/lib/ticket/ops.ts` | 運用 API の合言葉チェック |
+| `src/lib/ticket/email-check.ts` | フォームのメールアドレス補助（確認欄の一致・ドメインの打ち間違いの「もしかして」・携帯キャリアの受信設定の注意） |
 | `src/lib/ticket/cancel-link.ts` / `contact-auto.ts` | キャンセル手続きリンクの署名・キャンセル連絡の判定／CONTACT の自動処理 |
 | `app/tickets/2026-12-06/cancel/page.tsx` / `app/_components/TicketCancelForm.tsx` / `app/api/tickets/2026-12-06/self-cancel/route.ts` | 本人のキャンセル手続き（一部キャンセル対応） |
 | `app/api/contact/route.ts` | CONTACT（チケット関連は自動処理の結果を運営宛てメールに追記） |
