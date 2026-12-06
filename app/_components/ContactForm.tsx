@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { isCarrierEmail, sameEmail, suggestDomain } from "@/src/lib/ticket/email-check";
 
 type ModalState = "none" | "preview" | "complete";
 
@@ -10,6 +11,13 @@ const CATEGORIES = [
   { value: "MEDIA",   label: "取材・メディア" },
   { value: "OTHER",   label: "その他"         },
 ] as const;
+
+// 携帯キャリアのアドレスは、パソコンからのメールを受け取らない設定になっていることが多い
+const CARRIER_NOTE =
+  "携帯会社のメールアドレスをご利用の場合、返信が届かないことがあります。パソコンからのメール（「deddecay.tokyo」など）を受信できるよう、迷惑メール設定をご確認ください。";
+
+// チケットのキャンセル等は、申し込み時のアドレスで予約を照合する
+const TICKET_NOTE = "チケットのキャンセル・変更は、お申し込み時のメールアドレスからお送りください。";
 
 const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
@@ -23,6 +31,7 @@ export default function ContactForm({ initialCategory = "" }: { initialCategory?
   const [category, setCategory] = useState(initialCategory);
   const [name, setName]         = useState("");
   const [email, setEmail]       = useState("");
+  const [emailConfirm, setEmailConfirm] = useState("");
   const [subject, setSubject]   = useState("");
   const [message, setMessage]   = useState("");
   const [website, setWebsite]   = useState(""); // honeypot
@@ -31,10 +40,11 @@ export default function ContactForm({ initialCategory = "" }: { initialCategory?
   const [sendError, setSendError] = useState("");
 
   const isReady =
-    category !== "" && name !== "" && isValidEmail(email) && subject !== "" && message !== "";
+    category !== "" && name !== "" && isValidEmail(email) && sameEmail(email, emailConfirm) && subject !== "" && message !== "";
+  const suggestion = isValidEmail(email.trim()) ? suggestDomain(email) : null;
 
   const resetForm = () => {
-    setCategory(""); setName(""); setEmail(""); setSubject(""); setMessage("");
+    setCategory(""); setName(""); setEmail(""); setEmailConfirm(""); setSubject(""); setMessage("");
     setSendError("");
   };
 
@@ -98,10 +108,49 @@ export default function ContactForm({ initialCategory = "" }: { initialCategory?
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="your@email.com"
+            autoComplete="email"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
             className={inputBase}
           />
           {email !== "" && !isValidEmail(email) && (
             <span className="text-[10px] text-red-400/80">valid email required</span>
+          )}
+          {suggestion && (
+            <p className="text-[10px] text-amber-300/85 leading-relaxed">
+              もしかして{" "}
+              <button
+                type="button"
+                onClick={() => { setEmail(suggestion); if (emailConfirm !== "") setEmailConfirm(suggestion); }}
+                className="underline hover:text-amber-200 break-all"
+              >
+                {suggestion}
+              </button>{" "}
+              ですか？（押すと書き換えます）
+            </p>
+          )}
+          {isCarrierEmail(email) && <p className="text-[10px] text-white/60 leading-relaxed">{CARRIER_NOTE}</p>}
+          {category === "TICKET" && <p className="text-[10px] text-white/60 leading-relaxed">{TICKET_NOTE}</p>}
+        </div>
+
+        {/* Email (confirm) */}
+        <div className="flex flex-col gap-1.5">
+          <span className={labelBase}>メールアドレス（確認）</span>
+          <input
+            type="email"
+            value={emailConfirm}
+            onChange={(e) => setEmailConfirm(e.target.value)}
+            onPaste={(e) => e.preventDefault()}
+            placeholder="もう一度入力してください"
+            autoComplete="off"
+            inputMode="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            className={inputBase}
+          />
+          {emailConfirm !== "" && !sameEmail(email, emailConfirm) && (
+            <span className="text-[10px] text-red-400/80">メールアドレスが一致しません</span>
           )}
         </div>
 

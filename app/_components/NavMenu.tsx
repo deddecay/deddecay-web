@@ -33,9 +33,10 @@ const andMoreStyle =
 const ticketLinkStyle =
   "group flex flex-col items-center gap-1 w-full border border-white/60 hover:border-white/90 hover:bg-white/[0.06] active:bg-white/[0.03] px-4 py-3 rounded-sm transition-colors duration-150";
 
-// contact パネルは他より高さが必要（チケット申し込みリンクを出すときはそのボタン分を足す）
+// contact パネルは他より高さが必要（チケット申し込みリンクを出すときはそのボタン分を足す）。
+// メールアドレスの確認欄・「もしかして」・注意書きが全部出たときも切れない高さにしておく
 const panelMaxH = (section: Section, withTicketLink = false) =>
-  section === "contact" ? (withTicketLink ? "max-h-[600px]" : "max-h-[520px]") : "max-h-80 sm:max-h-96";
+  section === "contact" ? (withTicketLink ? "max-h-[800px]" : "max-h-[720px]") : "max-h-80 sm:max-h-96";
 
 // ── Types ────────────────────────────────────────────
 
