@@ -26,6 +26,8 @@ export const totalPrice = (tickets: number): number => tickets * EVENT.pricePerT
 
 // 申し込みフォームのパス（リンク元はすべてこれを使う）
 export const TICKET_PATH = `/tickets/${EVENT.id}`;
+// キャンセル受付（?t= なし：アドレス入力）／キャンセル手続き（?t= あり：枚数を選んで確定）
+export const TICKET_CANCEL_PATH = `${TICKET_PATH}/cancel`;
 
 // 「チケット関連」を選択済みにして CONTACT を開く TOP の URL
 export const CONTACT_TICKET_PATH = "/?contact=ticket";

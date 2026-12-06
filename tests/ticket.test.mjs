@@ -541,3 +541,10 @@ test("isCarrierEmail / sameEmail", () => {
   assert.equal(sameEmailInput(" A@b.com", "a@B.com "), true);
   assert.equal(sameEmailInput("a@b.com", "a@b.co"), false);
 });
+
+test("cancel link mail: キャンセル受付ページからの依頼は書き出しが変わる（リンク・注意は同じ）", () => {
+  const m = buildCancelLinkMail(R3, "https://deddecay.tokyo/tickets/2026-12-06/cancel?t=abc", "request");
+  assert.match(m.text, /キャンセル受付より、チケットのキャンセル手続きのご依頼を受け付けました/);
+  assert.doesNotMatch(m.text, /CONTACTより/);
+  assert.match(m.text, /cancel\?t=abc/);
+});

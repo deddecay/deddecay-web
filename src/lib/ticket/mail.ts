@@ -243,14 +243,17 @@ export const buildCancelOperatorMail = (
 
 export const CANCEL_LINK_SUBJECT = `【deddecay】${EVENT.shortLabel} チケットキャンセルのお手続き`;
 
-// 申込者宛て：CONTACT からキャンセルの連絡が来たときに送る、手続きページへのリンク
-export const buildCancelLinkMail = (r: Reservation, url: string): Mail => {
+// 申込者宛て：キャンセル手続きページへのリンク（CONTACT からの連絡・キャンセル受付ページからの依頼）
+// via: contact = CONTACT の問い合わせから自動で送るとき／request = キャンセル受付ページでアドレスを入力したとき
+export const buildCancelLinkMail = (r: Reservation, url: string, via: "contact" | "request" = "contact"): Mail => {
   const href = safeUrl(url);
   const { text, html } = render(
     [
       `${r.name} 様`,
       "",
-      "公式サイトCONTACTより、チケットのキャンセルに関するご連絡をいただきました。",
+      via === "request"
+        ? "公式サイトのキャンセル受付より、チケットのキャンセル手続きのご依頼を受け付けました。"
+        : "公式サイトCONTACTより、チケットのキャンセルに関するご連絡をいただきました。",
       "下のリンクから、キャンセルする枚数を選んでお手続きください。",
     ],
     [

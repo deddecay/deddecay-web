@@ -4,7 +4,7 @@
 // ここで失敗しても問い合わせ自体の送信は止めない（呼び出し側で例外を握りつぶす）
 
 import "server-only";
-import { EVENT, TICKET_PATH } from "./event";
+import { EVENT, TICKET_CANCEL_PATH } from "./event";
 import { findByEmail } from "./ledger";
 import { buildCancelLinkMail } from "./mail";
 import { cancelLinkEnabled, createCancelToken, looksLikeCancel } from "./cancel-link";
@@ -36,7 +36,7 @@ export const handleTicketContact = async (input: {
   if (!token) {
     return [`【自動処理】キャンセルの連絡です（予約: ${info}）。手続きリンクの設定が無いため、手動で対応してください。`, ""];
   }
-  const url = `${input.origin}${TICKET_PATH}/cancel?t=${encodeURIComponent(token)}`;
+  const url = `${input.origin}${TICKET_CANCEL_PATH}?t=${encodeURIComponent(token)}`;
   // ローカル開発のときだけ、確認用にリンクをログへ出す（本番・Preview のログには出さない）
   if (!process.env.VERCEL_ENV) console.info(`[ticket] cancel link (local only): ${url}`);
   const to = process.env.CONTACT_TO_EMAIL;

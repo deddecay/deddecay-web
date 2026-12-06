@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TicketCancelForm from "@/app/_components/TicketCancelForm";
+import TicketCancelRequestForm from "@/app/_components/TicketCancelRequestForm";
 import { ticketEnabled } from "@/src/lib/ticket/flags";
 import { EVENT, CONTACT_TICKET_PATH } from "@/src/lib/ticket/event";
 import { verifyCancelToken } from "@/src/lib/ticket/cancel-link";
@@ -14,8 +15,10 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-// 本人によるキャンセル手続きページ。CONTACT からキャンセルの連絡があったとき、予約のアドレスへ送るリンクで開く。
-// 署名付きトークン（?t=）が正しいときだけ予約（お名前・枚数）を表示する。メールアドレス・会場は出さない
+// キャンセル受付・手続きページ。
+//   ?t= なし  キャンセル受付：申し込み時のアドレスを入力すると、そのアドレスへ手続きのリンクを送る
+//   ?t= あり  キャンセル手続き：署名付きトークンが正しいときだけ予約（お名前・枚数）を表示し、枚数を選んで確定する
+// メールアドレス・会場は表示しない
 export default async function TicketCancelPage({ searchParams }: { searchParams: Promise<{ t?: string | string[] }> }) {
   await connection();
   if (!ticketEnabled()) notFound();
@@ -24,7 +27,10 @@ export default async function TicketCancelPage({ searchParams }: { searchParams:
   const id = verifyCancelToken(EVENT.id, token);
 
   let body: React.ReactNode;
-  if (!id) {
+  if (token === "") {
+    // リンクなしで開いたとき：キャンセル受付（アドレスを入力してリンクを受け取る）
+    body = <TicketCancelRequestForm />;
+  } else if (!id) {
     body = <Message>リンクが無効か、有効期限が切れています。</Message>;
   } else {
     const store = getLedgerStore();

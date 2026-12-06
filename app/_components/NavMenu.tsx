@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import ContactForm from "./ContactForm";
 import { formatEntryDate, isNewEntry, resolveReleaseType, type Entry, type Biography, type DiscographyRelease } from "@/src/lib/microcms";
 import { BIOGRAPHY } from "@/src/data/biography";
-import { EVENT, TICKET_PATH } from "@/src/lib/ticket/event";
+import { EVENT, TICKET_CANCEL_PATH, TICKET_PATH } from "@/src/lib/ticket/event";
 
 // ── Types ────────────────────────────────────────────
 
@@ -36,7 +36,7 @@ const ticketLinkStyle =
 // contact パネルは他より高さが必要（チケット申し込みリンクを出すときはそのボタン分を足す）。
 // メールアドレスの確認欄・「もしかして」・注意書きが全部出たときも切れない高さにしておく
 const panelMaxH = (section: Section, withTicketLink = false) =>
-  section === "contact" ? (withTicketLink ? "max-h-[800px]" : "max-h-[720px]") : "max-h-80 sm:max-h-96";
+  section === "contact" ? (withTicketLink ? "max-h-[840px]" : "max-h-[720px]") : "max-h-80 sm:max-h-96";
 
 // ── Types ────────────────────────────────────────────
 
@@ -299,6 +299,12 @@ export default function NavMenu({ newsItems, liveItems, biography, discographyIt
                   <span className="text-[11px] tracking-[0.2em] text-white/90 group-hover:text-white transition-colors duration-150">
                     {EVENT.shortLabel} チケット申し込み<span aria-hidden="true" className="ml-1.5">→</span>
                   </span>
+                </Link>
+                <Link
+                  href={TICKET_CANCEL_PATH}
+                  className="mt-2.5 block text-center text-[10px] tracking-[0.2em] text-white/55 hover:text-white/85 underline underline-offset-4 decoration-white/25 transition-colors duration-150"
+                >
+                  チケットのキャンセルはこちら<span aria-hidden="true" className="ml-1">→</span>
                 </Link>
               </div>
             )}

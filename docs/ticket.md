@@ -105,6 +105,15 @@ node --env-file=$E scripts/tickets.mjs sheet                     # 集計表だ�
 - 運用 API ができる前に取り消した人へは `notify-cancel <受付ID> --name 名前 --email アドレス --tickets 枚数 --yes` でお知らせだけ送れる（台帳は変更しない）
 - Preview の台帳は `--stage preview`（運用 API の送り先は `TICKET_OPS_URL` に Preview の URL を入れる）
 
+### キャンセル受付ページ（アドレス入力 → リンク送信）
+
+CONTACT パネルのチケット申し込みボタンの下に「チケットのキャンセルはこちら」（`/tickets/2026-12-06/cancel`）。
+
+1. 申し込み時のメールアドレスを入力 → そのアドレスの予約があれば、予約のアドレスへキャンセル手続きのリンクを送る
+2. 予約があってもなくても画面は同じ「送信しました」（どのアドレスで予約があるかを外から調べられないように）。届かなければアドレスを確認して再送してもらう
+3. この段階では運営へメールしない。本人がリンクから確定したときだけ、完了通知が届く
+4. 連続送信は IP ごと 10 回／時、アドレスごと 3 回／時まで
+
 ### 本人によるキャンセル（CONTACT からの自動処理）
 
 CONTACT の「チケット関連」に届いた問い合わせは、送信前にサーバーで自動処理し、その結果を運営宛ての問い合わせメールの先頭に【自動処理】として書く。
@@ -150,6 +159,7 @@ CONTACT の「チケット関連」に届いた問い合わせは、送信前に
 | `app/api/tickets/2026-12-06/route.ts` | 受付 API |
 | `app/api/tickets/2026-12-06/cancel/route.ts` / `sync/route.ts` | 運用 API（キャンセル・お知らせメール・集計表） |
 | `src/lib/ticket/ops.ts` | 運用 API の合言葉チェック |
+| `app/api/tickets/2026-12-06/cancel-request/route.ts` / `app/_components/TicketCancelRequestForm.tsx` | キャンセル受付（アドレス入力 → 手続きリンクを送信） |
 | `src/lib/ticket/email-check.ts` | フォームのメールアドレス補助（確認欄の一致・ドメインの打ち間違いの「もしかして」・携帯キャリアの受信設定の注意） |
 | `src/lib/ticket/cancel-link.ts` / `contact-auto.ts` | キャンセル手続きリンクの署名・キャンセル連絡の判定／CONTACT の自動処理 |
 | `app/tickets/2026-12-06/cancel/page.tsx` / `app/_components/TicketCancelForm.tsx` / `app/api/tickets/2026-12-06/self-cancel/route.ts` | 本人のキャンセル手続き（一部キャンセル対応） |
