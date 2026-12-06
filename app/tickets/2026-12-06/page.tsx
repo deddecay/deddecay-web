@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TicketForm from "@/app/_components/TicketForm";
-import { ticketEnabled } from "@/src/lib/ticket/flags";
+import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
 import { EVENT, TICKET_CANCEL_PATH } from "@/src/lib/ticket/event";
 import { summarize } from "@/src/lib/ticket/ledger";
 import { getLedgerStore } from "@/src/lib/ticket/runtime";
@@ -50,7 +50,9 @@ const readRemaining = async (): Promise<number | null> => {
 export default async function TicketPage() {
   await connection();
   if (!ticketEnabled()) notFound();
-  const remaining = await readRemaining();
+  // 受付終了（開演時刻）後はフォームとキャンセルへのリンクを出さない
+  const closed = ticketClosed();
+  const remaining = closed ? null : await readRemaining();
 
   const rows: { label: string; value: string; note?: string }[] = [
     { label: "公演タイトル", value: EVENT.title },
@@ -92,7 +94,11 @@ export default async function TicketPage() {
           </dl>
         </header>
 
-        {remaining === null ? (
+        {closed ? (
+          <p className="text-xs text-white/75 leading-relaxed">
+            本公演は終了しました。チケットのお申し込み・キャンセルの受付は終了しています。
+          </p>
+        ) : remaining === null ? (
           <p className="text-xs text-white/65 leading-relaxed">
             現在、受付を準備中です。時間をおいて再度アクセスしてください。
           </p>
@@ -100,12 +106,14 @@ export default async function TicketPage() {
           <TicketForm maxTickets={Math.min(EVENT.maxPerOrder, remaining)} />
         )}
 
-        <Link
-          href={TICKET_CANCEL_PATH}
-          className="self-center text-[10px] tracking-[0.2em] text-white/55 hover:text-white/85 underline underline-offset-4 decoration-white/25 transition-colors duration-150"
-        >
-          チケットのキャンセルはこちら<span aria-hidden="true" className="ml-1">→</span>
-        </Link>
+        {!closed && (
+          <Link
+            href={TICKET_CANCEL_PATH}
+            className="self-center text-[10px] tracking-[0.2em] text-white/55 hover:text-white/85 underline underline-offset-4 decoration-white/25 transition-colors duration-150"
+          >
+            チケットのキャンセルはこちら<span aria-hidden="true" className="ml-1">→</span>
+          </Link>
+        )}
       </div>
     </main>
   );

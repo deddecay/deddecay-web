@@ -308,7 +308,7 @@ export default function NavMenu({ newsItems, liveItems, biography, discographyIt
                 </Link>
               </div>
             )}
-            <ContactForm key={contactPreset ?? "default"} initialCategory={contactPreset} />
+            <ContactForm key={contactPreset ?? "default"} initialCategory={contactPreset} showTicketNote={showTicketLink} />
           </>
         );
     }

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ticketEnabled } from "@/src/lib/ticket/flags";
+import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
 import { EVENT } from "@/src/lib/ticket/event";
 import { reduceReservation, summarize } from "@/src/lib/ticket/ledger";
 import { buildCancelMail, buildCancelOperatorMail } from "@/src/lib/ticket/mail";
@@ -7,6 +7,8 @@ import { verifyCancelToken } from "@/src/lib/ticket/cancel-link";
 import { getLedgerStore, sendMail, syncSheetSafely } from "@/src/lib/ticket/runtime";
 
 export const dynamic = "force-dynamic";
+
+const CLOSED_MSG = "キャンセルの受付は終了しました。";
 export const maxDuration = 60;
 
 // 本人によるキャンセル手続き（キャンセル手続きページから呼ぶ）。
@@ -14,6 +16,8 @@ export const maxDuration = 60;
 // 台帳を更新 → 申込者へ完了メール → 運営へ完了通知 → 集計表を書き直す
 export async function POST(req: NextRequest) {
   if (!ticketEnabled()) return NextResponse.json({ error: "Not Found" }, { status: 404 });
+  // 受付終了（EVENT.closesAt）後は受け付けない
+  if (ticketClosed()) return NextResponse.json({ error: CLOSED_MSG, closed: true }, { status: 410 });
 
   const origin = req.headers.get("origin");
   if (origin && new URL(origin).host !== req.headers.get("host")) {

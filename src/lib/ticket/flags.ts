@@ -6,13 +6,19 @@
 //
 // Preview の検証では ENABLED だけを設定する（リンクは出さず、URL 直打ちで確認する）。
 // 公開は本番に ENABLED と PUBLIC を設定して再デプロイするだけ。
+// 受付終了（EVENT.closesAt）を過ぎたら、PUBLIC でもリンクは出さない。ページは「受付終了」の表示になる
+// （台帳の確認・運営のキャンセル用 API は ENABLED のあいだ使える）。
+
+import { EVENT } from "./event.ts";
 
 type Env = Record<string, string | undefined>;
 
 export const ticketEnabled = (env: Env = process.env): boolean => env.TICKET_1206_ENABLED === "1";
 
-export const ticketPublic = (env: Env = process.env): boolean =>
-  ticketEnabled(env) && env.TICKET_1206_PUBLIC === "1";
+export const ticketClosed = (now: number = Date.now()): boolean => now >= Date.parse(EVENT.closesAt);
+
+export const ticketPublic = (env: Env = process.env, now: number = Date.now()): boolean =>
+  ticketEnabled(env) && env.TICKET_1206_PUBLIC === "1" && !ticketClosed(now);
 
 export const ticketLiveId = (env: Env = process.env): string | null =>
   env.TICKET_1206_LIVE_ID?.trim() || null;

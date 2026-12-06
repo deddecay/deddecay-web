@@ -8,7 +8,7 @@ import { EVENT, TICKET_CANCEL_PATH } from "./event";
 import { findByEmail } from "./ledger";
 import { buildCancelLinkMail } from "./mail";
 import { cancelLinkEnabled, createCancelToken, looksLikeCancel } from "./cancel-link";
-import { ticketEnabled } from "./flags";
+import { ticketClosed, ticketEnabled } from "./flags";
 import { getLedgerStore, sendMail } from "./runtime";
 
 export const handleTicketContact = async (input: {
@@ -17,7 +17,8 @@ export const handleTicketContact = async (input: {
   message: string;
   origin: string;
 }): Promise<string[]> => {
-  if (!ticketEnabled()) return [];
+  // 受付終了後はキャンセル手続きのリンクを送らない（通常の問い合わせとして扱う）
+  if (!ticketEnabled() || ticketClosed()) return [];
   const store = getLedgerStore();
   if (!store) return [];
   const { ledger } = await store.read();

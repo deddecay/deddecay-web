@@ -11,7 +11,7 @@ import {
   toCsv,
   ledgerKeyFor,
 } from "../src/lib/ticket/ledger.ts";
-import { ticketEnabled, ticketPublic, ticketLiveId } from "../src/lib/ticket/flags.ts";
+import { ticketClosed, ticketEnabled, ticketPublic, ticketLiveId } from "../src/lib/ticket/flags.ts";
 import { buildApplicantMail, buildOperatorMail, ticketFrom, parseSteps } from "../src/lib/ticket/mail.ts";
 import { EVENT, totalPrice, formatYen } from "../src/lib/ticket/event.ts";
 
@@ -26,6 +26,15 @@ const app = (n, tickets, email = `user${n}@example.com`) => ({
 
 // ── flags ─────────────────────────────────────────────
 
+test("flags: 受付終了（開演時刻）を過ぎたらリンクを出さない", () => {
+  const env = { TICKET_1206_ENABLED: "1", TICKET_1206_PUBLIC: "1" };
+  const close = Date.parse("2026-12-06T18:30:00+09:00");
+  assert.equal(ticketClosed(close - 1), false);
+  assert.equal(ticketClosed(close), true);
+  assert.equal(ticketPublic(env, close - 1), true);
+  assert.equal(ticketPublic(env, close), false);
+});
+
 test("flags: 未設定なら無効・非公開。'1' 以外は無効", () => {
   assert.equal(ticketEnabled({}), false);
   assert.equal(ticketPublic({}), false);
@@ -33,7 +42,8 @@ test("flags: 未設定なら無効・非公開。'1' 以外は無効", () => {
   assert.equal(ticketEnabled({ TICKET_1206_ENABLED: "1" }), true);
   // PUBLIC だけでは公開しない（ENABLED も必要）
   assert.equal(ticketPublic({ TICKET_1206_PUBLIC: "1" }), false);
-  assert.equal(ticketPublic({ TICKET_1206_ENABLED: "1", TICKET_1206_PUBLIC: "1" }), true);
+  const beforeClose = Date.parse("2026-12-01T00:00:00+09:00");
+  assert.equal(ticketPublic({ TICKET_1206_ENABLED: "1", TICKET_1206_PUBLIC: "1" }, beforeClose), true);
   assert.equal(ticketLiveId({ TICKET_1206_LIVE_ID: " abc123 " }), "abc123");
   assert.equal(ticketLiveId({}), null);
 });

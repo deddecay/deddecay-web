@@ -28,7 +28,11 @@ const inputBase =
 const labelBase = "text-[10px] tracking-widest text-white/65";
 
 // initialCategory: 種別の初期値（`/?contact=ticket` から来たときの「チケット関連」など）。未指定なら従来どおり未選択
-export default function ContactForm({ initialCategory = "" }: { initialCategory?: string } = {}) {
+// showTicketNote: 「チケット関連」選択時にキャンセル受付への案内を出すか（チケット受付中＝リンクを出しているときだけ）
+export default function ContactForm({
+  initialCategory = "",
+  showTicketNote = false,
+}: { initialCategory?: string; showTicketNote?: boolean } = {}) {
   const [category, setCategory] = useState(initialCategory);
   const [name, setName]         = useState("");
   const [email, setEmail]       = useState("");
@@ -132,7 +136,7 @@ export default function ContactForm({ initialCategory = "" }: { initialCategory?
             </p>
           )}
           {isCarrierEmail(email) && <p className="text-[10px] text-white/60 leading-relaxed">{CARRIER_NOTE}</p>}
-          {category === "TICKET" && <p className="text-[10px] text-white/60 leading-relaxed">{TICKET_NOTE}</p>}
+          {showTicketNote && category === "TICKET" && <p className="text-[10px] text-white/60 leading-relaxed">{TICKET_NOTE}</p>}
         </div>
 
         {/* Email (confirm) */}

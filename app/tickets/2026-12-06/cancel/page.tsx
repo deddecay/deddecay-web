@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TicketCancelForm from "@/app/_components/TicketCancelForm";
 import TicketCancelRequestForm from "@/app/_components/TicketCancelRequestForm";
-import { ticketEnabled } from "@/src/lib/ticket/flags";
+import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
 import { EVENT, CONTACT_TICKET_PATH } from "@/src/lib/ticket/event";
 import { verifyCancelToken } from "@/src/lib/ticket/cancel-link";
 import { getLedgerStore } from "@/src/lib/ticket/runtime";
@@ -27,7 +27,10 @@ export default async function TicketCancelPage({ searchParams }: { searchParams:
   const id = verifyCancelToken(EVENT.id, token);
 
   let body: React.ReactNode;
-  if (token === "") {
+  if (ticketClosed()) {
+    // 受付終了（開演時刻）後は、リンクの有無にかかわらず受付終了と表示する
+    body = <Message>本公演は終了しました。キャンセルの受付は終了しています。</Message>;
+  } else if (token === "") {
     // リンクなしで開いたとき：キャンセル受付（アドレスを入力してリンクを受け取る）
     body = <TicketCancelRequestForm />;
   } else if (!id) {
