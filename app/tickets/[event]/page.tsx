@@ -3,14 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TicketForm from "@/app/_components/TicketForm";
-import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
-import { EVENT, TICKET_CANCEL_PATH } from "@/src/lib/ticket/event";
+import { isCurrentEvent, ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
+import { EVENT, SITE_URL, TICKET_CANCEL_PATH, TICKET_PATH } from "@/src/lib/ticket/event";
 import { summarize } from "@/src/lib/ticket/ledger";
 import { getLedgerStore } from "@/src/lib/ticket/runtime";
 
-// SNS で共有したときの画像は、フライヤーの写真部分を 1200×630 に切り出したもの
+// SNS で共有したときの画像は、フライヤーの写真部分を 1200×630 に切り出したもの（EVENT.ogImage。未設定ならサイト共通）
 const OG_TITLE = `${EVENT.shortLabel} チケット申し込み | deddecay`;
-const OG_IMAGE = "/og/og-ticket-1206.jpg";
+const OG_IMAGE = EVENT.ogImage ?? "/og/og-default.jpg";
 
 export const metadata: Metadata = {
   title: OG_TITLE,
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: OG_TITLE,
     description: `${EVENT.title} ${EVENT.dateLabel}`,
-    url: "https://deddecay.tokyo/tickets/2026-12-06",
+    url: `${SITE_URL}${TICKET_PATH}`,
     siteName: "deddecay",
     type: "website",
     images: [{ url: OG_IMAGE, width: 1200, height: 630 }],
@@ -44,12 +44,12 @@ const readRemaining = async (): Promise<number | null> => {
   }
 };
 
-// 12/6 フロアライブ チケット申し込みフォーム。
-// 公開前は 404（TICKET_1206_ENABLED=1 の環境でだけ表示する）。残席は毎回サーバーで数える（キャッシュしない）。
+// フロアライブ チケット申し込みフォーム（/tickets/<EVENT.id>。前の公演の URL は 404）。
+// 公開前は 404（TICKET_<MMDD>_ENABLED=1 の環境でだけ表示する）。残席は毎回サーバーで数える（キャッシュしない）。
 // 会場の正確な住所・行き方はこの画面には出さない（自動返信メールにだけ載せる）
-export default async function TicketPage() {
+export default async function TicketPage({ params }: { params: Promise<{ event: string }> }) {
   await connection();
-  if (!ticketEnabled()) notFound();
+  if (!ticketEnabled() || !isCurrentEvent((await params).event)) notFound();
   // 受付終了（開演時刻）後はフォームとキャンセルへのリンクを出さない
   const closed = ticketClosed();
   const remaining = closed ? null : await readRemaining();

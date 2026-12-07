@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 12/6 フロアライブ チケット台帳の運用ツール（ローカルで手動実行する）。
+// フロアライブ チケット台帳の運用ツール（ローカルで手動実行する）。
 //
 // R2 の認証情報（R2_ACCOUNT_ID / R2_BUCKET / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY）を環境変数で渡す。
 // 注意: vercel env pull では R2・Google の値は取り出せない（Sensitive のため空になる）。docs/ticket.md の「運用」を参照
@@ -7,7 +7,7 @@
 //
 // 使い方:
 //   node scripts/tickets.mjs list                       受付一覧と合計・残席
-//   node scripts/tickets.mjs csv [出力ファイル]          CSV（Excel / Google スプレッドシートで開ける。既定: tickets-2026-12-06.csv）
+//   node scripts/tickets.mjs csv [出力ファイル]          CSV（Excel / Google スプレッドシートで開ける。既定: tickets-<EVENT.id>.csv）
 //   node scripts/tickets.mjs cancel <受付ID>            取り消す内容を表示するだけ（変更しない）
 //   node scripts/tickets.mjs cancel <受付ID> --yes      取り消して席を戻す。TICKET_OPS_SECRET があれば本番サーバーで行い、
 //                                                      申込者へのキャンセルのお知らせ・運営通知・集計表の更新まで自動
@@ -17,7 +17,7 @@
 // オプション:
 //   --stage production|preview|local   対象の台帳（既定 production）
 // 集計表の更新: 手元に GOOGLE_OAUTH_* があれば直接、無ければ TICKET_OPS_SECRET で本番サーバーの運用 API
-//   （POST /api/tickets/2026-12-06/sync）に頼む。Preview なら TICKET_OPS_URL に Preview の URL を入れる
+//   （POST /api/tickets/<EVENT.id>/sync）に頼む。Preview なら TICKET_OPS_URL に Preview の URL を入れる
 //
 // 申込者の個人情報を含むため、CSV は共有範囲に注意し、リポジトリに入れないこと（*.csv は .gitignore 済み）。
 

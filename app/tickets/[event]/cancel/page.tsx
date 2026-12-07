@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import TicketCancelForm from "@/app/_components/TicketCancelForm";
 import TicketCancelRequestForm from "@/app/_components/TicketCancelRequestForm";
-import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
+import { isCurrentEvent, ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
 import { EVENT, CONTACT_TICKET_PATH } from "@/src/lib/ticket/event";
 import { verifyCancelToken } from "@/src/lib/ticket/cancel-link";
 import { getLedgerStore } from "@/src/lib/ticket/runtime";
@@ -19,9 +19,15 @@ export const metadata: Metadata = {
 //   ?t= なし  キャンセル受付：申し込み時のアドレスを入力すると、そのアドレスへ手続きのリンクを送る
 //   ?t= あり  キャンセル手続き：署名付きトークンが正しいときだけ予約（お名前・枚数）を表示し、枚数を選んで確定する
 // メールアドレス・会場は表示しない
-export default async function TicketCancelPage({ searchParams }: { searchParams: Promise<{ t?: string | string[] }> }) {
+export default async function TicketCancelPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ event: string }>;
+  searchParams: Promise<{ t?: string | string[] }>;
+}) {
   await connection();
-  if (!ticketEnabled()) notFound();
+  if (!ticketEnabled() || !isCurrentEvent((await params).event)) notFound();
   const raw = (await searchParams).t;
   const token = typeof raw === "string" ? raw : "";
   const id = verifyCancelToken(EVENT.id, token);

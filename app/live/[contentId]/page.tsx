@@ -84,7 +84,7 @@ export default async function LiveDetailPage({ params, searchParams }: Props) {
             />
           )}
 
-          {/* 12/6 フロアライブ チケット申し込み（公開前は非表示。TICKET_1206_LIVE_ID の記事にだけ出す） */}
+          {/* フロアライブ チケット申し込み（公開前は非表示。TICKET_<MMDD>_LIVE_ID の記事にだけ出す） */}
           {ticketPublic() && ticketLiveId() === contentId && (
             <Link
               href={TICKET_PATH}

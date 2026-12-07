@@ -5,11 +5,12 @@
 // トークン: <受付ID>.<有効期限(秒)>.<署名>
 
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { EVENT } from "./event.ts";
 
 const MIN_SECRET = 32;
 
 // 公演の翌日 0 時（JST）まで有効
-export const CANCEL_LINK_EXPIRES = Math.floor(Date.parse("2026-12-07T00:00:00+09:00") / 1000);
+export const CANCEL_LINK_EXPIRES = Math.floor(Date.parse(`${EVENT.id}T00:00:00+09:00`) / 1000) + 24 * 60 * 60;
 
 const keyFrom = (env: Record<string, string | undefined>): Buffer | null => {
   const secret = env.TICKET_OPS_SECRET ?? "";

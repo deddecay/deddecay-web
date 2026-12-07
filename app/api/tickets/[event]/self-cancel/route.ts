@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
+import { ticketClosed, ticketEnabled, isCurrentEvent } from "@/src/lib/ticket/flags";
 import { EVENT } from "@/src/lib/ticket/event";
 import { reduceReservation, summarize } from "@/src/lib/ticket/ledger";
 import { buildCancelMail, buildCancelOperatorMail } from "@/src/lib/ticket/mail";
@@ -14,8 +14,8 @@ export const maxDuration = 60;
 // 本人によるキャンセル手続き（キャンセル手続きページから呼ぶ）。
 // { token, cancel: 取り消す枚数, expected: ページを開いたときの枚数 }
 // 台帳を更新 → 申込者へ完了メール → 運営へ完了通知 → 集計表を書き直す
-export async function POST(req: NextRequest) {
-  if (!ticketEnabled()) return NextResponse.json({ error: "Not Found" }, { status: 404 });
+export async function POST(req: NextRequest, { params }: { params: Promise<{ event: string }> }) {
+  if (!ticketEnabled() || !isCurrentEvent((await params).event)) return NextResponse.json({ error: "Not Found" }, { status: 404 });
   // 受付終了（EVENT.closesAt）後は受け付けない
   if (ticketClosed()) return NextResponse.json({ error: CLOSED_MSG, closed: true }, { status: 410 });
 

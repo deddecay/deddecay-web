@@ -47,7 +47,7 @@ type Props = {
   discographyItems: DiscographyRelease[];
   // Fan moments への導線を表示するか（公開前は false）
   showFanMoments?: boolean;
-  // 12/6 フロアライブ チケット申し込みへの導線を CONTACT 内に表示するか（公開前は false）
+  // フロアライブ チケット申し込みへの導線を CONTACT 内に表示するか（公開前は false）
   showTicketLink?: boolean;
 };
 
@@ -289,7 +289,7 @@ export default function NavMenu({ newsItems, liveItems, biography, discographyIt
       case "contact":
         return (
           <>
-            {/* 12/6 フロアライブ チケット申し込み — 通常の問い合わせ種別とは独立した導線（公開前は非表示） */}
+            {/* フロアライブ チケット申し込み — 通常の問い合わせ種別とは独立した導線（公開前は非表示） */}
             {showTicketLink && (
               <div className="mt-5 px-1">
                 <Link href={TICKET_PATH} className={ticketLinkStyle}>

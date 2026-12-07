@@ -5,7 +5,7 @@ import Link from "next/link";
 import { EVENT, CANCEL_NOTE_TAIL, CHANGE_NOTE, CONTACT_TICKET_PATH, TICKET_CANCEL_PATH, formatYen, totalPrice } from "@/src/lib/ticket/event";
 import { isCarrierEmail, sameEmail, suggestDomain } from "@/src/lib/ticket/email-check";
 
-// 12/6 フロアライブのチケット申し込みフォーム（注意事項 → 入力 → 確認 → 送信 → 完了）。
+// フロアライブのチケット申し込みフォーム（注意事項 → 入力 → 確認 → 送信 → 完了）。
 // 見た目は ContactForm に合わせる。会場の詳細はこの画面には出さない（自動返信メールでのみ案内）
 
 type Step = "notice" | "input" | "confirm" | "complete";

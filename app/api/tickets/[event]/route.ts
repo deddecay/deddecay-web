@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from "next/server";
-import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
+import { ticketClosed, ticketEnabled, isCurrentEvent } from "@/src/lib/ticket/flags";
 import { EVENT } from "@/src/lib/ticket/event";
 import { parseApplication, reserve } from "@/src/lib/ticket/ledger";
 import { buildApplicantMail, buildOperatorMail } from "@/src/lib/ticket/mail";
@@ -12,10 +12,10 @@ const CLOSED_MSG = "チケットのお申し込み受付は終了しました。
 
 const SOLD_OUT = "定員に達したため、チケットのお申し込み受付は終了しました。";
 
-// 12/6 フロアライブ チケット申し込み。会場情報は自動返信メールにだけ載せ、レスポンスには含めない
-export async function POST(req: NextRequest) {
+// フロアライブ チケット申し込み。会場情報は自動返信メールにだけ載せ、レスポンスには含めない
+export async function POST(req: NextRequest, { params }: { params: Promise<{ event: string }> }) {
   // 公開前（ENABLED 未設定）は存在しないものとして扱う
-  if (!ticketEnabled()) return NextResponse.json({ error: "Not Found" }, { status: 404 });
+  if (!ticketEnabled() || !isCurrentEvent((await params).event)) return NextResponse.json({ error: "Not Found" }, { status: 404 });
   // 受付終了（EVENT.closesAt）後は受け付けない
   if (ticketClosed()) return NextResponse.json({ error: CLOSED_MSG, closed: true }, { status: 410 });
 

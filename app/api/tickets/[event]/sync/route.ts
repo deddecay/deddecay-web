@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ticketEnabled } from "@/src/lib/ticket/flags";
+import { ticketEnabled, isCurrentEvent } from "@/src/lib/ticket/flags";
 import { opsAuthorized } from "@/src/lib/ticket/ops";
 import { getLedgerStore, syncSheetNow } from "@/src/lib/ticket/runtime";
 
@@ -9,8 +9,8 @@ export const maxDuration = 60;
 // 運用 API：台帳の全件で集計表（Google スプレッドシート）を書き直す。
 // scripts/tickets.mjs の cancel --yes / sheet から呼ぶ（Google 連携は本番サーバーにしか無いため）。
 // 合言葉（TICKET_OPS_SECRET）が一致しなければ 404（存在を知らせない）
-export async function POST(req: NextRequest) {
-  if (!ticketEnabled() || !opsAuthorized(req.headers.get("authorization"))) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ event: string }> }) {
+  if (!ticketEnabled() || !isCurrentEvent((await params).event) || !opsAuthorized(req.headers.get("authorization"))) {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
   }
   const store = getLedgerStore();

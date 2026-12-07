@@ -156,7 +156,7 @@ export const buildOperatorMail = (
   ];
   const text = lines.join("\n");
   return {
-    subject: `[TICKET 12/6] ${r.name} 様 ${r.tickets}枚（残席 ${summary.remaining}）`,
+    subject: `[TICKET ${EVENT.slashLabel}] ${r.name} 様 ${r.tickets}枚（残席 ${summary.remaining}）`,
     text,
     html: `<pre style="font-family:sans-serif;white-space:pre-wrap">${escapeHtml(text)}</pre>`,
     replyTo: r.email,
@@ -236,7 +236,7 @@ export const buildCancelOperatorMail = (
   ];
   const text = lines.join("\n");
   return {
-    subject: `[TICKET 12/6] ${partial ? "一部キャンセル" : "キャンセル"} ${r.name} 様 ${change.cancelled}枚（残席 ${summary.remaining}）`,
+    subject: `[TICKET ${EVENT.slashLabel}] ${partial ? "一部キャンセル" : "キャンセル"} ${r.name} 様 ${change.cancelled}枚（残席 ${summary.remaining}）`,
     text,
     html: `<pre style="font-family:sans-serif;white-space:pre-wrap">${escapeHtml(text)}</pre>`,
     replyTo: r.email,

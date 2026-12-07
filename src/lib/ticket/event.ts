@@ -1,12 +1,16 @@
-// 2026-12-06 フロアライブの公演情報（公開してよい情報だけを置く）。
+// フロアライブの公演情報（公開してよい情報だけを置く）。次の公演はここを書き換えるだけで、
+// URL（/tickets/<id>）・台帳・集計表・環境変数の名前（flags.ts）が新しい公演のものに切り替わる。
+// 前回: 2026-12-06（台帳 tickets/2026-12-06/、集計表「deddecay 12月6日 フロアライブ 申し込み一覧」は残してある）
 // 正確な会場住所・アクセス動画 URL はここに書かない（サーバー専用の環境変数。mail.ts / runtime.ts を参照）。
 //
 // title は公演タイトル（申し込みページと自動返信メールの「公演タイトル」）。publicArea は公開してよい会場表記で、正確な住所は書かない。
 
 export const EVENT = {
-  id: "2026-12-06",
-  dateLabel: "2026年12月6日（日）",
-  shortLabel: "12月6日 フロアライブ",
+  id: "2027-02-27",
+  dateLabel: "2027年2月27日（土）",
+  shortLabel: "2月27日 フロアライブ",
+  // 運営宛てメールの件名（[TICKET 2/27] …）
+  slashLabel: "2/27",
   title: "deddecay 手創りフロアライブ",
   open: "18:00",
   start: "18:30",
@@ -19,7 +23,9 @@ export const EVENT = {
   capacity: 55,
   maxPerOrder: 2, // 1件（1アドレス）で申し込める枚数の上限
   // 受付終了（開演時刻）。これを過ぎると申し込み・キャンセルの導線を消し、受付終了と表示する（flags.ts の ticketClosed）
-  closesAt: "2026-12-06T18:30:00+09:00",
+  closesAt: "2027-02-27T18:30:00+09:00",
+  // SNS 共有画像（public/ 以下。1200×630）。null ならサイト共通の画像
+  ogImage: null as string | null,
 } as const;
 
 export const formatYen = (n: number): string => `${n.toLocaleString("ja-JP")}円`;

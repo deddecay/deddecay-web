@@ -27,8 +27,8 @@ const app = (n, tickets, email = `user${n}@example.com`) => ({
 // ── flags ─────────────────────────────────────────────
 
 test("flags: 受付終了（開演時刻）を過ぎたらリンクを出さない", () => {
-  const env = { TICKET_1206_ENABLED: "1", TICKET_1206_PUBLIC: "1" };
-  const close = Date.parse("2026-12-06T18:30:00+09:00");
+  const env = { TICKET_0227_ENABLED: "1", TICKET_0227_PUBLIC: "1" };
+  const close = Date.parse("2027-02-27T18:30:00+09:00");
   assert.equal(ticketClosed(close - 1), false);
   assert.equal(ticketClosed(close), true);
   assert.equal(ticketPublic(env, close - 1), true);
@@ -38,13 +38,13 @@ test("flags: 受付終了（開演時刻）を過ぎたらリンクを出さな�
 test("flags: 未設定なら無効・非公開。'1' 以外は無効", () => {
   assert.equal(ticketEnabled({}), false);
   assert.equal(ticketPublic({}), false);
-  assert.equal(ticketEnabled({ TICKET_1206_ENABLED: "true" }), false);
-  assert.equal(ticketEnabled({ TICKET_1206_ENABLED: "1" }), true);
+  assert.equal(ticketEnabled({ TICKET_0227_ENABLED: "true" }), false);
+  assert.equal(ticketEnabled({ TICKET_0227_ENABLED: "1" }), true);
   // PUBLIC だけでは公開しない（ENABLED も必要）
-  assert.equal(ticketPublic({ TICKET_1206_PUBLIC: "1" }), false);
-  const beforeClose = Date.parse("2026-12-01T00:00:00+09:00");
-  assert.equal(ticketPublic({ TICKET_1206_ENABLED: "1", TICKET_1206_PUBLIC: "1" }, beforeClose), true);
-  assert.equal(ticketLiveId({ TICKET_1206_LIVE_ID: " abc123 " }), "abc123");
+  assert.equal(ticketPublic({ TICKET_0227_PUBLIC: "1" }), false);
+  const beforeClose = Date.parse("2027-02-01T00:00:00+09:00");
+  assert.equal(ticketPublic({ TICKET_0227_ENABLED: "1", TICKET_0227_PUBLIC: "1" }, beforeClose), true);
+  assert.equal(ticketLiveId({ TICKET_0227_LIVE_ID: " abc123 " }), "abc123");
   assert.equal(ticketLiveId({}), null);
 });
 
@@ -267,9 +267,9 @@ const reservation = {
 test("mail: 自動返信は件名・順序・金額・会場・注意事項を含む", () => {
   const venue = { address: "東京都世田谷区テスト1-2-3", accessUrl: "https://www.dropbox.com/scl/fi/abc/video.mp4?rlkey=xyz&dl=0" };
   const mail = buildApplicantMail(reservation, venue);
-  assert.equal(mail.subject, "【deddecay】12月6日 フロアライブ チケット申し込み受付完了");
+  assert.equal(mail.subject, `【deddecay】${EVENT.shortLabel} チケット申し込み受付完了`);
   const t = mail.text;
-  const order = ["公演情報", "2026年12月6日（日）", "2,000円／名（ドリンク込み）", "申し込み内容", "山田 <太郎>", "2枚", "4,000円", "会場案内", "東京都世田谷区テスト1-2-3", "会場への行き方（動画あり）", "備考・注意事項", "チケット料金は当日、会場にてお支払いください。", "現金", "チケット関連", "ビル前でのたむろ"];
+  const order = ["公演情報", EVENT.dateLabel, "2,000円／名（ドリンク込み）", "申し込み内容", "山田 <太郎>", "2枚", "4,000円", "会場案内", "東京都世田谷区テスト1-2-3", "会場への行き方（動画あり）", "備考・注意事項", "チケット料金は当日、会場にてお支払いください。", "現金", "チケット関連", "ビル前でのたむろ"];
   let pos = -1;
   for (const s of order) {
     const at = t.indexOf(s, pos + 1);
@@ -314,7 +314,7 @@ test("mail: 注意事項（支払い・キャンセルの窓口・枚数変更�
   const notes = [
     "チケット料金は当日、会場にてお支払いください。",
     "お支払いは原則として現金でお願いいたします。",
-    "キャンセルは、公式サイトの「チケットのキャンセル」ページ（https://deddecay.tokyo/tickets/2026-12-06/cancel）からお手続きください。お問い合わせ（CONTACT）ではキャンセルを受け付けておりません。",
+    `キャンセルは、公式サイトの「チケットのキャンセル」ページ（https://deddecay.tokyo/tickets/${EVENT.id}/cancel）からお手続きください。お問い合わせ（CONTACT）ではキャンセルを受け付けておりません。`,
     "チケット枚数の変更はできません。",
     "本公演に関するお問い合わせは、公式サイトCONTACTの『チケット関連』よりご連絡ください。",
     "当日は他のスタジオ利用者様もいらっしゃいますので、ビル前でのたむろや長時間の滞留はご遠慮ください。皆様のご理解とご協力をお願いいたします。",
@@ -346,7 +346,7 @@ test("mail: http(s) 以外の URL はリンクにしない", () => {
 
 test("mail: 運営通知は申込内容と残席、自動返信の失敗を含む", () => {
   const m = buildOperatorMail(reservation, { reserved: 10, remaining: 40, capacity: 50 }, { applicantMailOk: false });
-  assert.match(m.subject, /12\/6/);
+  assert.match(m.subject, new RegExp(EVENT.slashLabel));
   assert.ok(m.text.includes("taro@example.com"));
   assert.ok(m.text.includes("残席: 40"));
   assert.ok(m.text.includes("自動返信の送信に失敗"));

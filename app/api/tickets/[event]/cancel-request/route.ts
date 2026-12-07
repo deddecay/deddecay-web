@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ticketClosed, ticketEnabled } from "@/src/lib/ticket/flags";
+import { ticketClosed, ticketEnabled, isCurrentEvent } from "@/src/lib/ticket/flags";
 import { EVENT, TICKET_CANCEL_PATH } from "@/src/lib/ticket/event";
 import { findByEmail } from "@/src/lib/ticket/ledger";
 import { buildCancelLinkMail } from "@/src/lib/ticket/mail";
@@ -17,8 +17,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // そのアドレスの予約があれば、予約のアドレスへキャンセル手続きのリンクを送る。
 // 予約があってもなくても同じ応答を返す（どのアドレスで予約があるかを外から調べられないように）。
 // 運営への通知はしない（キャンセルが完了したときだけ self-cancel から通知する）
-export async function POST(req: NextRequest) {
-  if (!ticketEnabled()) return NextResponse.json({ error: "Not Found" }, { status: 404 });
+export async function POST(req: NextRequest, { params }: { params: Promise<{ event: string }> }) {
+  if (!ticketEnabled() || !isCurrentEvent((await params).event)) return NextResponse.json({ error: "Not Found" }, { status: 404 });
   // 受付終了（EVENT.closesAt）後は受け付けない
   if (ticketClosed()) return NextResponse.json({ error: CLOSED_MSG, closed: true }, { status: 410 });
 
