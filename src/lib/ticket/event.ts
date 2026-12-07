@@ -17,7 +17,7 @@ export const EVENT = {
   pagePriceLabel: "2,000円（ドリンク込み）",
   payment: "当日会場払い",
   capacity: 55,
-  maxPerOrder: 5,
+  maxPerOrder: 2, // 1件（1アドレス）で申し込める枚数の上限
   // 受付終了（開演時刻）。これを過ぎると申し込み・キャンセルの導線を消し、受付終了と表示する（flags.ts の ticketClosed）
   closesAt: "2026-12-06T18:30:00+09:00",
 } as const;
